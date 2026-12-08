@@ -90,7 +90,7 @@ ol.steps{margin:0;padding-left:20px;font-size:15px}ol.steps li{margin-bottom:6px
 .foot p{margin:0 0 6px;max-width:90ch}
 .deco{position:fixed;bottom:0;width:clamp(160px,calc(50vw - 560px),340px);aspect-ratio:320/1000;max-height:100vh;pointer-events:none;z-index:0;opacity:.95}
 .deco.l{left:min(0px,calc(50vw - 700px))}.deco.r{right:min(0px,calc(50vw - 700px))}
-.deco>svg{position:absolute;overflow:visible;height:auto}:root[data-theme=dark] .deco{mix-blend-mode:normal}.deco>svg.defs{width:0;height:0}
+.deco>svg{position:absolute;overflow:visible;height:auto;scale:1.18}.deco>svg.defs{scale:1}:root[data-theme=dark] .deco{mix-blend-mode:normal}.deco>svg.defs{width:0;height:0}
 .deco .ink{fill:none;stroke:#47382a;stroke-width:1;opacity:.62;stroke-linecap:round;stroke-linejoin:round}.deco text.lab{font:500 20px "Caveat",cursive;fill:#6e5336}.deco text.note{font:500 14px "Caveat",cursive;fill:#8a6a48}.deco .arrow{fill:none;stroke:#8a6a48;stroke-width:1;opacity:.8}@media(max-width:1599px){.deco .hand,.deco .arrow{display:none}}
 .sway{transform-origin:50% 100%;animation:sway 8s ease-in-out infinite alternate}
 .hang{transform-origin:90% 0;animation:sway 10s ease-in-out infinite alternate}
@@ -504,7 +504,7 @@ let L=defs;
 L+=piece('0 0 170 170',garlic,lab(104,26,'Knoflook',null,-6,'M110 36q-8 10-18 14'),'left:36%;top:6%;width:42%','bob',0);
 L+=piece('0 0 60 100',looseKale,'','left:10%;top:21%;width:10%','drift',-6);
 L+=piece('0 0 200 200',onion,lab(118,40,'Uien','rood & wit',-4,'M120 62q-14 12-30 16'),'left:6%;top:30%;width:54%','bob',-3);
-L+=piece('0 0 220 460',palm,lab(132,50,'Palmkool','kort roerbakken',-7,'M136 78q-10 14-14 30'),'left:0;top:47%;width:58%','sway',-5);
+L+=piece('0 0 220 460',palm,lab(228,112,'Palmkool','kort roerbakken',-7,'M226 124q-12 2-20 10'),'left:0;top:47%;width:58%','sway',-5);
 L+=piece('0 0 150 190',turnip,lab(104,104,'Meiraap','roosteren met tijm',-5),'left:44%;top:67%;width:36%','sway',-2);
 L+=piece('0 0 300 240',herbsL,'','left:-4%;top:71%;width:100%','sway',-7);
 L+=piece('0 0 220 160',soup,'','left:6%;top:80%;width:86%','',0);
@@ -513,7 +513,7 @@ R+=piece('0 0 190 190',radicchio,lab(104,22,'Radicchio','even grillen',-6,'M112 
 R+=piece('0 0 60 70',looseCor,'','right:70%;top:22%;width:11%','drift',-8);
 R+=piece('0 0 300 150',daikon,lab(170,30,'Daikon','dun in de soep',-4,'M184 56q-6 10-12 12'),'right:0;top:30%;width:84%','bob',-1);
 R+=piece('0 0 140 300',coriander,lab(100,196,'Koriander','vers erover',-6),'right:56%;top:44%;width:36%','sway',-3);
-R+=piece('0 0 280 240',savoy,lab(168,26,'Savooiekool','fijn snijden',-6,'M186 50q-6 10-16 16'),'right:0;top:62%;width:76%','',0);
+R+=piece('0 0 280 240',savoy,lab(128,24,'Savooiekool','fijn snijden',-6,'M150 48q-4 10-12 16'),'right:0;top:62%;width:76%','',0);
 R+=piece('0 0 300 240',herbsR,'','right:-4%;top:68%;width:104%','sway',-4);
 R+=piece('0 0 230 160',toast,'','right:14%;top:82%;width:74%','',0);
 document.getElementById('decoL').innerHTML=L;
