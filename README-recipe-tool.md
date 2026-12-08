@@ -6,20 +6,18 @@ A recipe matcher for Pluk CSA. Customers see recipes made from this week's harve
 
 | Path | What it is |
 |---|---|
-| `site/index.html` | The whole tool in one file (recipes included). |
-| `site/harvest.json` | This week's harvest list, read by the page. |
+| `docs/index.html` | The whole tool in one file (recipes included). |
+| `docs/harvest.json` | This week's harvest list, read by the page. |
 | `scripts/update-harvest.mjs` | Reads the harvest from plukcsa.nl and rewrites `harvest.json`. |
 | `.github/workflows/update-harvest.yml` | Runs that script automatically three times a week. |
-| `.github/workflows/pages.yml` | Publishes `site/` as a free website on GitHub Pages. |
 
 ## Option 1 – Its own web address (free, GitHub Pages)
 
-1. Put these files in a GitHub repository (public, or private on a paid plan).
-2. In the repo: **Settings → Pages → Source: GitHub Actions**.
-3. Go to **Actions**, open "Publish site to GitHub Pages" and click **Run workflow**.
-4. The address appears in Settings → Pages, e.g. `https://<account>.github.io/<repo>/`.
+1. In the repo: **Settings → Pages → Build and deployment**.
+2. Source: **Deploy from a branch**. Branch: **main**, folder: **/docs**. Save.
+3. After a minute the address appears at the top of that page, e.g. `https://<account>.github.io/<repo>/`.
 
-The harvest list then refreshes by itself every Monday, Wednesday and Friday.
+The harvest list then refreshes by itself every Monday, Wednesday and Friday, and the site updates with it.
 
 ## Option 2 – Show it on plukcsa.nl
 

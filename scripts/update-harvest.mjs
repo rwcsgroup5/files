@@ -1,9 +1,9 @@
-// Reads this week's harvest from plukcsa.nl and writes site/harvest.json.
+// Reads this week's harvest from plukcsa.nl and writes docs/harvest.json.
 // Runs weekly via .github/workflows/update-harvest.yml (Node 20+, no packages needed).
 import { writeFileSync, readFileSync } from 'node:fs';
 
 const BASE = 'https://plukcsa.nl';
-const OUT = 'site/harvest.json';
+const OUT = 'docs/harvest.json';
 
 const html = await (await fetch(`${BASE}/Pluk-Fruittuin-Harvest`)).text();
 const m = html.match(/filter_tags\\?"\s*:\s*\\?"([^"\\]*)/);
