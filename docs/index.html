@@ -6,17 +6,17 @@
 <title>Pluk – What can I cook?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Caveat:wght@500&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: friendly farm noticeboard, plain and helpful, Pluk's own bilingual tone
    IDEA: the harvest table at pick-up: your crops laid out, a recipe card for what you can make
    PICTURE: the working tool itself: harvest chips, fridge, basics, then live-ranked recipe cards
    COLOUR and TYPE: Pluk's white + harvest orange #f7651c, leaf green only for crops; Amatic SC + Hanken Grotesk
    LAYOUT: inputs column left, results right; stacks below 860px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1c1a17,#f1ece4);--mut:light-dark(#6b655c,#a69e92);--or:#f7651c;--ord:light-dark(#c4470a,#ff8a4c);--leaf:light-dark(#2f6b3a,#86c993);--leafbg:light-dark(#eaf3eb,#1d2a1f);--line:light-dark(#e8e3db,#2e2a24);--card:light-dark(#faf8f5,#1c1915);--warnbg:light-dark(#fff1e8,#2c1d13)}
+:root{color-scheme:light dark;--bg:light-dark(#f2e8d6,#15130f);--ink:light-dark(#1c1a17,#f1ece4);--mut:light-dark(#6b655c,#a69e92);--or:#f7651c;--ord:light-dark(#c4470a,#ff8a4c);--leaf:light-dark(#2f6b3a,#86c993);--leafbg:light-dark(#e4eed8,#1d2a1f);--line:light-dark(#e0d2bb,#2e2a24);--card:light-dark(#fbf7ef,#1c1915);--warnbg:light-dark(#fbe6d4,#2c1d13)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .22 0 0 0 .14 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2{font-family:"Amatic SC","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -42,7 +42,7 @@ h1 .o{color:var(--or)}
 .chip .x{font-size:16px;line-height:1}
 .sub{font-size:12px;color:var(--mut);margin:10px 0 6px;font-weight:600}
 .add{display:flex;gap:6px;margin-bottom:8px;position:relative}
-.add input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.add input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin-bottom:6px}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
@@ -88,12 +88,33 @@ ol.steps{margin:0;padding-left:20px;font-size:15px}ol.steps li{margin-bottom:6px
 .empty{padding:18px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut)}
 .foot{border-top:1px solid var(--line);font-size:13px;color:var(--mut);padding-top:20px}
 .foot p{margin:0 0 6px;max-width:90ch}
+.deco{position:fixed;bottom:0;width:clamp(160px,calc(50vw - 560px),340px);aspect-ratio:320/1000;max-height:100vh;pointer-events:none;z-index:0;opacity:.95}
+.deco.l{left:min(0px,calc(50vw - 700px))}.deco.r{right:min(0px,calc(50vw - 700px))}
+.deco>svg{position:absolute;overflow:visible;height:auto}:root[data-theme=dark] .deco{mix-blend-mode:normal}.deco>svg.defs{width:0;height:0}
+.deco .ink{fill:none;stroke:#47382a;stroke-width:1;opacity:.62;stroke-linecap:round;stroke-linejoin:round}.deco text.lab{font:500 20px "Caveat",cursive;fill:#6e5336}.deco text.note{font:500 14px "Caveat",cursive;fill:#8a6a48}.deco .arrow{fill:none;stroke:#8a6a48;stroke-width:1;opacity:.8}@media(max-width:1599px){.deco .hand,.deco .arrow{display:none}}
+.sway{transform-origin:50% 100%;animation:sway 8s ease-in-out infinite alternate}
+.hang{transform-origin:90% 0;animation:sway 10s ease-in-out infinite alternate}
+.bob{animation:bob 7s ease-in-out infinite alternate}
+.drift{animation:drift 12s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes drift{from{transform:translate(0,0) rotate(-7deg)}to{transform:translate(8px,16px) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.deco *{animation:none!important}}
+:root[data-theme=dark] .deco{opacity:.3}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .deco{opacity:.3}}
+.deco-b{position:fixed;left:0;right:0;bottom:0;height:44vh;pointer-events:none;z-index:0;opacity:.4}
+.deco-b>div{position:absolute;bottom:0;width:min(32vw,640px);height:100%}.deco-b .bl{left:0}.deco-b .br{right:0;transform:scaleX(-1)}
+.deco-b svg{width:100%;height:100%;overflow:visible}
+:root[data-theme=dark] .deco-b{opacity:.18;mix-blend-mode:normal}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .deco-b{opacity:.18;mix-blend-mode:normal}}
+@media(max-width:860px){.deco-b{display:none}}
+header.band,main.band,footer.band{position:relative;z-index:1}
+@media(max-width:860px){.deco{display:none}}
 @media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}}
 @media(max-width:600px){.rec{grid-template-columns:minmax(0,1fr)}.checks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 </head>
 <body>
+<div class="deco-b" id="decoB" aria-hidden="true"></div><div class="deco l" id="decoL" aria-hidden="true"></div><div class="deco r" id="decoR" aria-hidden="true"></div>
 <header class="band top"><div class="wrap">
   <h1><span class="o">Wat kook ik?</span> What can I cook?</h1>
   <p class="lede">Recipes built from <span class="o">this week's Pluk harvest</span>, matched to what's already in your fridge. Tell us what you have; the list re-sorts as you go.</p>
@@ -326,6 +347,177 @@ async function loadLive(){
   $('src').textContent='Harvest list: snapshot of plukcsa.nl, '+SNAP_DATE;
 }
 update();loadLive();
+}
+
+// ---------- watercolour harvest on the sides (decoration only) ----------
+{
+let seed=11;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=n=>Math.round(n*10)/10;
+// ruffled leaf outline, base at 0,0 pointing up
+function rl(len,W,rip=7,amp=.1,ph=0){const N=48,R=[],L=[];for(let i=0;i<=N;i++){const t=i/N;const w=W*Math.pow(Math.sin(Math.PI*Math.min(t*1.04,1)),.8)*(t<.1?.35+t*6.5:1);const y=-len*t;R.push(`${f(w+amp*W*Math.sin(t*rip*Math.PI+ph))} ${f(y)}`);L.push(`${f(-(w+amp*W*Math.sin(t*rip*Math.PI+ph+1.7)))} ${f(y)}`)}return 'M0 0L'+R.join('L')+'L'+L.reverse().join('L')+'Z'}
+// one leaf: returns {p: paint layer, i: ink layer}
+function leaf(x,y,a,len,W,o){
+  const d=rl(len,W,o.rip,o.amp,o.ph||0),ds=rl(len*.95,W*.55,o.rip,o.amp,(o.ph||0)+.8);const tr=`transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})"`;
+  let p=`<path d="${d}" fill="${o.base}" opacity=".92"/><path d="${ds}" transform="translate(${f(W*.32)} 0)" fill="${o.shade}" opacity=".5"/>`;
+  if(o.light)p+=`<path d="${ds}" transform="translate(${f(-W*.32)} ${f(-len*.06)}) scale(.75)" fill="${o.light}" opacity=".4"/>`;
+  if(o.blister)for(let k=0;k<o.blister;k++){const t=.12+.8*rnd(),s=rnd()<.5?-1:1,w=W*Math.pow(Math.sin(Math.PI*t),.8)*(.15+.6*rnd());p+=`<ellipse cx="${f(s*w)}" cy="${f(-len*t)}" rx="${f(1.6+rnd()*2.2)}" ry="${f(1+rnd()*1.4)}" fill="${o.light||'#fff'}" opacity=".55"/>`}
+  let veins='';const nv=o.veins||6;for(let j=1;j<=nv;j++){const t=j/(nv+1),w=W*Math.pow(Math.sin(Math.PI*t),.8)*.8;veins+=`M0 ${f(-len*t)}Q${f(w*.5)} ${f(-len*(t+.02))} ${f(w)} ${f(-len*(t+.1))}M0 ${f(-len*t)}Q${f(-w*.5)} ${f(-len*(t+.02))} ${f(-w)} ${f(-len*(t+.1))}`}
+  if(o.rib)p+=`<path d="M0 0Q${f(W*.06)} ${f(-len*.5)} 0 ${f(-len*.96)}" stroke="${o.rib}" stroke-width="${o.ribw||2.2}" fill="none" opacity=".75"/>`+(o.paleVeins?`<path d="${veins}" stroke="${o.rib}" stroke-width="1.4" fill="none" opacity=".6"/>`:'');
+  const i=`<path d="${d}"/><path d="M0 0Q${f(W*.06)} ${f(-len*.5)} 0 ${f(-len*.96)}"/>`+(o.inkVeins!==false?`<path d="${veins}" opacity=".55"/>`:'');
+  return {p:`<g ${tr}>${p}</g>`,i:`<g ${tr}>${i}</g>`}}
+const join=(arr)=>({p:arr.map(a=>a.p).join(''),i:arr.map(a=>a.i).join('')});
+const shadow=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#7a5a3c" opacity=".16" filter="url(#soft)"/>`;
+const lab=(x,y,t,note,r=-5,ax)=>`<g class="hand" transform="rotate(${r} ${x} ${y})"><text class="lab" x="${x}" y="${y}">${t}</text>${note?`<text class="note" x="${x}" y="${y+17}">${note}</text>`:''}</g>`+(ax?`<path class="arrow" d="${ax}"/>`:'');
+const piece=(vb,o,label,pos,cls='',delay=0)=>`<svg viewBox="${vb}" class="${cls}" style="${pos};animation-delay:${delay}s">${o.s||''}${o.u?`<path d="${o.u}" fill="#f1e7d4"/>`:''}<g filter="url(#paint)">${o.p}</g><g filter="url(#ink)" class="ink">${o.i}</g>${label||''}</svg>`;
+const defs=`<svg class="defs" aria-hidden="true"><defs>
+<filter id="paint" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="4" seed="3" result="warp"/>
+<feDisplacementMap in="SourceGraphic" in2="warp" scale="9" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+<feGaussianBlur in="shape" stdDeviation=".7" result="soft"/>
+<feMorphology in="soft" operator="erode" radius="1.4" result="inner"/>
+<feComposite in="soft" in2="inner" operator="out" result="edge"/>
+<feGaussianBlur in="edge" stdDeviation=".7" result="edgeb"/>
+<feColorMatrix in="edgeb" type="matrix" values=".55 0 0 0 0 0 .55 0 0 0 0 0 .55 0 0 0 0 0 .8 0" result="edgedark"/>
+<feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="8" result="bloom"/>
+<feColorMatrix in="bloom" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 .42" result="bloomA"/>
+<feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="grain"/>
+<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.55 1.05" result="grainA"/>
+<feComposite in="bloomA" in2="grainA" operator="arithmetic" k1="1" result="mask"/>
+<feComposite in="soft" in2="mask" operator="in" result="painted"/>
+<feMerge><feMergeNode in="painted"/><feMergeNode in="edgedark"/></feMerge></filter>
+<filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+<filter id="lite" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="5" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5"/><feGaussianBlur stdDeviation=".4"/></filter><filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+<linearGradient id="turn" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#8b4f8e"/><stop offset=".42" stop-color="#d9c3dc"/><stop offset=".6" stop-color="#f1ebe2"/></linearGradient>
+<radialGradient id="rad" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#c8577a"/><stop offset=".6" stop-color="#8c2346"/><stop offset="1" stop-color="#5a1229"/></radialGradient>
+<radialGradient id="onion" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#c46e92"/><stop offset=".55" stop-color="#8e3359"/><stop offset="1" stop-color="#5c1d3a"/></radialGradient>
+<radialGradient id="savoy" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d3e6b4"/><stop offset=".7" stop-color="#9cc07f"/><stop offset="1" stop-color="#6f9a5e"/></radialGradient>
+<radialGradient id="soup" cx=".42" cy=".42" r=".7"><stop offset="0" stop-color="#fb9a5e"/><stop offset=".55" stop-color="#f7651c"/><stop offset="1" stop-color="#cf4f0e"/></radialGradient>
+<radialGradient id="yolk" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffc27a"/><stop offset=".5" stop-color="#f7651c"/><stop offset="1" stop-color="#d2520c"/></radialGradient>
+<linearGradient id="bread" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c88e"/><stop offset="1" stop-color="#d9a062"/></linearGradient>
+</defs></svg>`;
+
+// ---- garlic ----
+const garlic={s:shadow(84,152,56,9),p:`<path d="M80 38C86 60 128 70 130 104C132 136 104 150 80 150C56 150 28 136 30 104C32 70 74 60 80 38Z" fill="#efe6d4"/>
+<path d="M82 42C94 66 128 76 128 106C128 134 106 148 84 149C102 130 104 94 82 42Z" fill="#c9b18c" opacity=".55"/>
+<path d="M80 46Q60 92 56 146L46 143Q50 94 80 46Z" fill="#dccab0" opacity=".55"/><path d="M80 46Q40 86 36 128L32 118Q42 82 80 46Z" fill="#d2bea0" opacity=".5"/>
+<path d="M40 120Q58 142 72 149M110 124Q102 142 92 148" stroke="#9c6e93" stroke-width="6" opacity=".3" fill="none"/>
+<path d="M76 42Q73 20 84 5L89 7Q81 22 85 42Z" fill="#d6caa9"/>
+<path d="M132 152C122 132 130 112 144 102C154 116 156 138 146 154Z" fill="#efe6d4"/><path d="M144 104C152 118 154 138 146 153L140 152C146 136 146 118 144 104Z" fill="#c9b18c" opacity=".55"/>`,
+i:`<path d="M80 38C86 60 128 70 130 104C132 136 104 150 80 150C56 150 28 136 30 104C32 70 74 60 80 38Z"/><path d="M80 44Q58 92 54 148M80 44Q102 92 106 148M80 46Q40 86 36 128M80 46Q120 86 124 128" opacity=".7"/><path d="M76 42Q73 20 84 5M85 42Q81 22 89 7"/><path d="M68 150l-5 9M75 151l-2 10M82 151l1 9M90 150l5 8" opacity=".7"/><path d="M132 152C122 132 130 112 144 102C154 116 156 138 146 154Z"/>`};
+// ---- red onions ----
+const onion={s:shadow(70,180,52,8)+shadow(150,190,44,7),p:`<path d="M70 32C74 58 120 72 122 118C124 158 96 176 70 176C44 176 16 158 18 118C20 72 66 58 70 32Z" fill="url(#onion)"/>
+<path d="M74 40C84 70 120 84 120 120C120 156 96 172 76 175C96 150 100 100 74 40Z" fill="#4f1631" opacity=".35"/>
+<path d="M38 96C32 122 36 150 54 166" stroke="#e3a6bf" stroke-width="9" opacity=".35" fill="none"/>
+<ellipse cx="150" cy="160" rx="42" ry="34" fill="#8f3358"/><ellipse cx="150" cy="158" rx="36" ry="28" fill="#f5e9ee"/>
+${[30,23,16,9].map((r,k)=>`<ellipse cx="150" cy="158" rx="${r}" ry="${r*.78}" fill="none" stroke="${k%2?'#e2b3c6':'#c0698d'}" stroke-width="3"/>`).join('')}
+<path d="M114 166Q150 200 188 166" stroke="#5c1d3a" stroke-width="5" opacity=".35" fill="none"/>`,
+i:`<path d="M70 32C74 58 120 72 122 118C124 158 96 176 70 176C44 176 16 158 18 118C20 72 66 58 70 32Z"/><path d="M70 40Q48 100 54 172M70 40Q94 100 88 172M70 44Q30 96 34 150M70 44Q112 96 108 150" opacity=".45"/><path d="M70 32Q67 14 74 2" /><ellipse cx="150" cy="160" rx="42" ry="34"/><ellipse cx="150" cy="158" rx="36" ry="28" opacity=".6"/>`};
+// ---- palmkool (cavolo nero) ----
+const pk={base:'#38594b',shade:'#1d372e',light:'#7f9d88',rib:'#b9cbb1',rip:16,amp:.09,blister:46,veins:9};
+const palm=join([leaf(112,452,-26,300,26,{...pk,ph:1}),leaf(110,452,16,380,30,{...pk,ph:2,base:'#3f6150'}),leaf(110,452,-6,430,32,{...pk,ph:0,base:'#33544a'}),leaf(112,452,30,280,24,{...pk,ph:3,base:'#46685a'})]);
+palm.s=shadow(112,452,70,10);palm.p=`<path d="M106 452Q108 400 110 372M110 452Q114 410 124 378" stroke="#a9bd9c" stroke-width="5" fill="none"/>`+palm.p;
+// ---- turnip ----
+const tp={base:'#6f9a5a',shade:'#3e6a3a',light:'#a6c58c',rib:'#cfe0bc',rip:9,amp:.14,veins:5};
+const turnipL=join([leaf(75,72,-34,80,17,{...tp,ph:1}),leaf(75,72,2,92,19,{...tp,ph:0}),leaf(75,72,34,74,16,{...tp,ph:2})]);
+const turnip={s:shadow(78,184,40,6),p:turnipL.p+`<path d="M75 66C40 68 30 102 40 124C50 146 68 150 75 182C82 150 100 146 110 124C120 102 110 68 75 66Z" fill="url(#turn)"/><path d="M80 70C104 76 116 100 108 124C100 144 84 148 77 178C80 150 96 120 80 70Z" fill="#6b4a73" opacity=".28"/><path d="M50 92Q44 112 54 132" stroke="#fff" stroke-width="6" opacity=".35" fill="none"/>`,
+i:turnipL.i+`<path d="M75 66C40 68 30 102 40 124C50 146 68 150 75 182C82 150 100 146 110 124C120 102 110 68 75 66Z"/><path d="M62 140l-6 3M90 138l6 3M70 158l-5 2" opacity=".6"/>`};
+// ---- radicchio ----
+const rp={base:'#7a1d3c',shade:'#4a0f25',light:'#b5476c',rib:'#f3dee5',rip:10,amp:.1,veins:5,paleVeins:true,inkVeins:false};
+const radL=join([-150,-100,-50,0,50,100,150].map((a,k)=>leaf(95,104,a,74,46,{...rp,ph:k})));
+const radicchio={s:shadow(98,178,62,8),p:radL.p+`<ellipse cx="96" cy="102" rx="50" ry="46" fill="url(#rad)"/><path d="M58 96Q95 62 134 98M54 116Q95 84 138 118M70 134Q96 112 124 136" stroke="#f3dee5" stroke-width="3" fill="none" opacity=".8"/><path d="M96 58Q90 100 96 146" stroke="#f3dee5" stroke-width="2" fill="none" opacity=".6"/>`,
+i:radL.i+`<ellipse cx="96" cy="102" rx="50" ry="46"/><path d="M58 96Q95 62 134 98M54 116Q95 84 138 118" opacity=".5"/>`};
+// ---- daikon ----
+const dl={base:'#6f9c5c',shade:'#3d6a3a',light:'#a9c98e',rib:'#d6e6c3',rip:11,amp:.16,veins:6};
+const daiL=join([leaf(66,74,-58,118,19,{...dl,ph:1}),leaf(66,74,-82,104,17,{...dl,ph:2}),leaf(66,74,-106,88,15,{...dl,ph:0})]);
+const daikon={s:shadow(180,118,120,8),p:daiL.p+`<path d="M70 52C130 44 220 66 294 118C226 92 132 96 70 92C58 84 58 60 70 52Z" fill="#f3efe6"/><path d="M70 80C140 86 230 96 294 118C226 102 132 100 70 92Z" fill="#c4bca6" opacity=".55"/><path d="M70 52C88 50 102 50 116 53L112 92C96 92 84 92 70 92C58 84 58 60 70 52Z" fill="#c2d6a2" opacity=".75"/>`,
+i:daiL.i+`<path d="M70 52C130 44 220 66 294 118C226 92 132 96 70 92C58 84 58 60 70 52Z"/><path d="M130 52q4 18-2 42M170 58q4 16-2 36M212 70q3 12-2 26M252 88q2 8-1 16" opacity=".45"/>`};
+// ---- coriander bunch ----
+const cl=(x,y,s,a,c)=>`<path transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" d="M0 0C${-s*.7} ${-s*.15} ${-s} ${-s*.7} ${-s*.5} ${-s}C${-s*.45} ${-s*1.25} ${-s*.1} ${-s*1.15} 0 ${-s*1.3}C${s*.1} ${-s*1.15} ${s*.45} ${-s*1.25} ${s*.5} ${-s}C${s} ${-s*.7} ${s*.7} ${-s*.15} 0 0Z" fill="${c}"/>`;
+const stems=[[26,96],[40,58],[60,36],[82,40],[104,62],[120,100],[70,70]];
+let cp='',ci='';const CG=['#6f9e55','#89b46c','#5a8a46','#7aa75e'];
+stems.forEach(([x,y],k)=>{const mx=(x+70)/2+(k%2?8:-8),my=(y+296)/2,d=`M70 296Q${mx} ${my} ${x} ${y}`;cp+=`<path d="${d}" stroke="#86ad67" stroke-width="1.8" fill="none"/>`;ci+=`<path d="${d}" opacity=".45"/>`;
+  const groups=[[x,y,1],[x+(mx-x)*.45+(k%2?10:-10),y+(my-y)*.45,.8]];
+  groups.forEach(([gx,gy,sc],g)=>{if(g)cp+=`<path d="M${f(x+(mx-x)*.45)} ${f(y+(my-y)*.45)}L${f(gx)} ${f(gy)}" stroke="#86ad67" stroke-width="1.2"/>`;const n=4;for(let j=0;j<n;j++){const a=-75+j*50+(rnd()*16-8),s=(12+rnd()*6)*sc;cp+=cl(gx,gy,s,a,CG[(k+j)%4]);ci+=cl(gx,gy,s,a,'none')}})});
+const coriander={s:shadow(70,298,30,5),p:cp+`<path d="M56 228Q70 234 84 228L85 240Q70 246 55 240Z" fill="#b48857"/>`,i:ci+`<path d="M56 228Q70 234 84 228M55 240Q70 246 85 240M84 234q14 6 20 18M84 236q6 14 2 24"/>`};
+// ---- savoy cabbage ----
+const sv={base:'#7fa566',shade:'#4c7743',light:'#bcd69e',rib:'#e6efd6',rip:8,amp:.05,veins:6,paleVeins:true,inkVeins:false};
+const outer=join([leaf(140,200,-112,96,48,{...sv,ph:1}),leaf(140,200,112,96,48,{...sv,ph:2}),leaf(140,198,-74,112,58,{...sv,ph:3,base:'#86ab6c'}),leaf(140,198,74,112,58,{...sv,ph:4,base:'#86ab6c'})]);
+const crinkle=[[140,196,96,96],[140,196,120,74],[140,196,160,74],[140,196,184,96],[140,196,140,68],[140,196,80,130],[140,196,200,130]].map(([a,b,c,d])=>`M${a} ${b}Q${(a+c)/2+(c<140?-10:10)} ${(b+d)/2} ${c} ${d}`).join('');
+const savoy={s:shadow(146,214,120,10),p:outer.p+`<ellipse cx="140" cy="132" rx="70" ry="66" fill="url(#savoy)"/>
+<path d="M72 152C64 110 92 70 140 66C112 88 100 124 106 196C88 188 76 172 72 152Z" fill="#8fb474"/>
+<path d="M208 152C216 110 188 70 140 66C170 88 180 124 174 196C192 188 204 172 208 152Z" fill="#79a262"/>
+<path d="M188 120C200 140 196 176 174 196" stroke="#456f3e" stroke-width="10" opacity=".25" fill="none"/>
+<path d="${crinkle}" stroke="#e6efd6" stroke-width="2" fill="none" opacity=".75"/>`,
+i:outer.i+`<ellipse cx="140" cy="132" rx="70" ry="66" opacity=".7"/><path d="M72 152C64 110 92 70 140 66C112 88 100 124 106 196M208 152C216 110 188 70 140 66C170 88 180 124 174 196"/><path d="M100 110q6-6 12-4M120 92q6-4 12-2M158 100q6-2 10 2M168 128q4 6 2 12M116 140q-4 8 0 14" opacity=".5"/>`};
+// ---- loose leaves ----
+const looseKale=join([leaf(30,96,0,90,12,{...pk,blister:10,veins:6})]);
+const looseCor={p:cl(30,50,18,-10,'#7aa75e'),i:cl(30,50,18,-10,'none')};
+
+// ---- soup (Pluk orange) ----
+let herbs='';for(let k=0;k<16;k++){const x=56+rnd()*110,y=62+rnd()*22;herbs+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="2.4" ry="1.2" transform="rotate(${f(rnd()*180)} ${f(x)} ${f(y)})" fill="#4f8a43"/>`}
+let pep='';for(let k=0;k<12;k++)pep+=`<circle cx="${f(50+rnd()*120)}" cy="${f(60+rnd()*26)}" r="${f(.8+rnd())}" fill="#3a2a1e" opacity=".7"/>`;
+const soup={u:'M14 70A96 30 0 0 1 206 70C202 122 160 150 110 150C60 150 18 122 14 70Z',s:shadow(112,146,98,12),p:`<path d="M14 70C18 122 60 150 110 150C160 150 202 122 206 70Z" fill="#f2ece1"/>
+<path d="M110 150C160 150 202 122 206 70L188 72C184 114 150 142 110 150Z" fill="#b9b2a2" opacity=".5"/>
+<path d="M22 96C40 126 74 142 110 144" stroke="#8ea3a6" stroke-width="5" opacity=".35" fill="none"/>
+<ellipse cx="110" cy="70" rx="96" ry="30" fill="#faf6ee"/>
+<ellipse cx="110" cy="73" rx="84" ry="24" fill="url(#soup)"/>
+<path d="M44 76C70 92 150 92 178 76" stroke="#c4480b" stroke-width="5" opacity=".35" fill="none"/>
+<path d="M88 72C96 60 130 60 134 71C138 82 108 88 98 79C92 73 104 66 116 70" stroke="#fff6ea" stroke-width="4" fill="none" opacity=".9"/>${herbs}${pep}`,
+i:`<path d="M14 70C18 122 60 150 110 150C160 150 202 122 206 70"/><ellipse cx="110" cy="70" rx="96" ry="30"/><ellipse cx="110" cy="73" rx="84" ry="24" opacity=".6"/>`};
+// ---- toast with chard & egg (Pluk orange yolk) ----
+const ch={base:'#3f6b45',shade:'#24432b',light:'#86a985',rib:'#e9c46a',ribw:2.4,rip:7,amp:.07,veins:5,inkVeins:false};
+const tg=join([leaf(70,98,-70,58,20,{...ch,ph:1}),leaf(150,96,64,62,21,{...ch,ph:2}),leaf(96,112,-20,46,17,{...ch,ph:3}),leaf(168,110,40,44,15,{...ch,ph:0})]);
+let shoots='',shootsI='';[[86,52],[104,44],[150,50],[172,62],[66,64]].forEach(([x,y])=>{const d=`M${x} ${y+22}Q${x-3} ${y+10} ${x+2} ${y}`;shoots+=`<path d="${d}" stroke="#8fbf6a" stroke-width="1.6" fill="none"/><ellipse cx="${x-3}" cy="${y-2}" rx="5" ry="3" transform="rotate(-30 ${x-3} ${y-2})" fill="#7fb35c"/><ellipse cx="${x+6}" cy="${y-1}" rx="5" ry="3" transform="rotate(25 ${x+6} ${y-1})" fill="#93c46e"/>`;shootsI+=`<path d="${d}" opacity=".5"/>`});
+let flakes='';for(let k=0;k<14;k++)flakes+=`<circle cx="${f(50+rnd()*140)}" cy="${f(40+rnd()*80)}" r="${f(.8+rnd()*1.1)}" fill="${k%3?'#f7651c':'#3a2a1e'}" opacity=".75"/>`;
+const toast={u:'M30 60C26 34 60 20 110 22C160 18 206 30 204 62C214 80 206 112 198 138C160 154 70 156 38 140C24 112 22 80 30 60Z',s:shadow(118,146,100,11),p:`<path d="M40 126C70 142 160 140 196 124L198 138C160 154 70 156 38 140Z" fill="#a8622b"/>
+<path d="M30 60C26 34 60 20 110 22C160 18 206 30 204 62C214 80 206 112 196 124C160 140 70 142 40 126C24 112 22 80 30 60Z" fill="url(#bread)"/>
+<path d="M30 60C26 34 60 20 110 22C160 18 206 30 204 62C214 80 206 112 196 124C160 140 70 142 40 126C24 112 22 80 30 60Z" fill="none" stroke="#b46d2c" stroke-width="9" opacity=".55"/>
+<ellipse cx="70" cy="50" rx="10" ry="5" fill="#c98a45" opacity=".35"/><ellipse cx="170" cy="104" rx="12" ry="5" fill="#c98a45" opacity=".35"/>`+tg.p+`
+<path d="M92 66C88 46 118 40 138 48C162 44 176 64 164 82C170 100 140 112 122 104C100 112 80 96 92 66Z" fill="#fbf7ef"/>
+<path d="M164 82C170 100 140 112 122 104C138 102 156 94 164 82Z" fill="#d9d0c0" opacity=".6"/>
+<circle cx="128" cy="74" r="19" fill="url(#yolk)"/><ellipse cx="122" cy="67" rx="5" ry="3" fill="#fff4e4" opacity=".8"/>`+shoots+flakes,
+i:`<path d="M30 60C26 34 60 20 110 22C160 18 206 30 204 62C214 80 206 112 196 124C160 140 70 142 40 126C24 112 22 80 30 60Z"/><path d="M40 126L38 140C70 156 160 154 198 138L196 124"/>`+tg.i+`<path d="M92 66C88 46 118 40 138 48C162 44 176 64 164 82C170 100 140 112 122 104C100 112 80 96 92 66Z"/><circle cx="128" cy="74" r="19"/>`+shootsI};
+
+// ---- herb sprigs ----
+const HC={thyme:{a:'#6f9a5c',b:'#3f6b3a',st:'#7b8f5a'},mint:{a:'#5f9e58',b:'#2f6b3a',st:'#6f9055'},sage:{a:'#93a98a',b:'#5f7558',st:'#8a9a78'},dill:{a:'#7fae5e',st:'#7fae5e'},fennel:{a:'#8a5f4a',st:'#8a6a52'},parsley:{a:'#6f9e55',b:'#3f6b3a',st:'#86ad67'}};
+function sprig(x0,y0,ang,len,bend,type){const c=HC[type],A=ang*Math.PI/180,dx=Math.sin(A),dy=-Math.cos(A),ex=x0+dx*len,ey=y0+dy*len,cx=(x0+ex)/2+Math.cos(A)*bend,cy=(y0+ey)/2+Math.sin(A)*bend;
+  const P=t=>[(1-t)**2*x0+2*(1-t)*t*cx+t*t*ex,(1-t)**2*y0+2*(1-t)*t*cy+t*t*ey],T=t=>{const vx=2*(1-t)*(cx-x0)+2*t*(ex-cx),vy=2*(1-t)*(cy-y0)+2*t*(ey-cy);return Math.atan2(vx,-vy)*180/Math.PI};
+  const sd=`M${f(x0)} ${f(y0)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}`;let p=`<path d="${sd}" stroke="${c.st}" stroke-width="${type==='dill'||type==='fennel'?1.1:1.5}" fill="none"/>`,i=`<path d="${sd}" opacity=".25"/>`;
+  const step={thyme:.07,mint:.17,sage:.15,dill:.06,fennel:.06,parsley:.2}[type];
+  for(let t=.14;t<=1.001;t+=step){const [x,y]=P(Math.min(t,1)),th=T(Math.min(t,1)),s=1-t*.5;
+    if(type==='thyme'){[1,-1].forEach(sg=>{const L=leaf(x,y,th+sg*55,13*s,4.5*s,{base:c.a,shade:c.b,rip:2,amp:0,veins:1,inkVeins:false});p+=L.p})}
+    else if(type==='mint'||type==='sage'){[1,-1].forEach(sg=>{const L=leaf(x,y,th+sg*62,(type==='mint'?30:34)*s,(type==='mint'?13:10)*s,{base:c.a,shade:c.b,light:'#cfe0bc',rip:type==='mint'?9:3,amp:type==='mint'?.1:.02,veins:3,inkVeins:false});p+=L.p;i+=L.i})}
+    else if(type==='parsley'){const a2=th+(rnd()*40-20);for(let n=0;n<3;n++){const aa=a2-50+n*50,ss=10*s+3;p+=cl(x,y,ss,aa,c.a);i+=cl(x,y,ss,aa,'none')}}
+    else{let fz='';[-1,1].forEach(sg=>{for(let n=0;n<2;n++){const aa=(th+sg*(28+n*26))*Math.PI/180,l=(16+n*5)*s;fz+=`M${f(x)} ${f(y)}q${f(Math.sin(aa)*l*.5+sg*2)} ${f(-Math.cos(aa)*l*.5)} ${f(Math.sin(aa)*l)} ${f(-Math.cos(aa)*l)}`}});p+=`<path d="${fz}" stroke="${c.a}" stroke-width="1.1" fill="none" opacity=".85"/>`}}
+  if(type==='mint'||type==='sage'||type==='thyme'){const L=leaf(ex,ey,T(1),type==='thyme'?12:26,type==='thyme'?4:11,{base:c.a,shade:c.b,rip:type==='mint'?9:2,amp:type==='mint'?.1:0,veins:2,inkVeins:false});p+=L.p;if(type!=='thyme')i+=L.i}
+  return {p,i}}
+const bunch=(list)=>join(list.map(a=>sprig(...a)));
+const herbsL=bunch([[150,236,-72,150,20,'thyme'],[150,236,-48,190,-14,'fennel'],[146,236,-22,170,18,'mint'],[154,236,8,200,-20,'dill'],[150,236,32,170,16,'mint'],[150,236,58,160,-12,'thyme'],[150,236,80,140,10,'parsley'],[150,236,-88,130,-10,'parsley']]);
+const herbsR=bunch([[150,236,-54,170,-16,'thyme'],[150,236,-20,180,14,'dill'],[150,236,30,180,16,'fennel'],[150,236,64,140,14,'thyme']]);
+const bandSet=(sets)=>{const b=bunch(sets);return `<svg viewBox="0 0 700 520" preserveAspectRatio="xMinYMax meet"><g filter="url(#lite)">${b.p}</g></svg>`};
+const bandL=bandSet([[40,524,8,420,40,'fennel'],[70,524,24,470,-50,'thyme'],[110,524,40,430,40,'mint'],[150,524,56,520,-40,'dill'],[190,524,70,420,30,'thyme'],[90,524,-4,360,-30,'parsley'],[230,524,62,340,-30,'mint'],[20,524,14,300,20,'dill'],[260,524,78,380,40,'fennel'],[130,524,32,300,-20,'parsley']]);
+const bandR=bandSet([[40,524,10,440,-40,'dill'],[110,524,42,480,-40,'thyme'],[150,524,58,420,40,'fennel'],[60,524,-2,320,30,'thyme'],[240,524,66,320,30,'parsley']]);
+document.getElementById('decoB').innerHTML=`<div class="bl">${bandL}</div><div class="br">${bandR}</div>`;
+
+// ---- layout: sparse at the top, a dense cluster at the bottom ----
+let L=defs;
+L+=piece('0 0 170 170',garlic,lab(104,26,'Knoflook',null,-6,'M110 36q-8 10-18 14'),'left:36%;top:6%;width:42%','bob',0);
+L+=piece('0 0 60 100',looseKale,'','left:10%;top:21%;width:10%','drift',-6);
+L+=piece('0 0 200 200',onion,lab(118,40,'Uien','rood & wit',-4,'M120 62q-14 12-30 16'),'left:6%;top:30%;width:54%','bob',-3);
+L+=piece('0 0 220 460',palm,lab(132,50,'Palmkool','kort roerbakken',-7,'M136 78q-10 14-14 30'),'left:0;top:47%;width:58%','sway',-5);
+L+=piece('0 0 150 190',turnip,lab(104,104,'Meiraap','roosteren met tijm',-5),'left:44%;top:67%;width:36%','sway',-2);
+L+=piece('0 0 300 240',herbsL,'','left:-4%;top:71%;width:100%','sway',-7);
+L+=piece('0 0 220 160',soup,'','left:6%;top:80%;width:86%','',0);
+let R='';
+R+=piece('0 0 190 190',radicchio,lab(104,22,'Radicchio','even grillen',-6,'M112 48q-6 10-14 14'),'right:22%;top:6%;width:44%','bob',-4);
+R+=piece('0 0 60 70',looseCor,'','right:70%;top:22%;width:11%','drift',-8);
+R+=piece('0 0 300 150',daikon,lab(170,30,'Daikon','dun in de soep',-4,'M184 56q-6 10-12 12'),'right:0;top:30%;width:84%','bob',-1);
+R+=piece('0 0 140 300',coriander,lab(100,196,'Koriander','vers erover',-6),'right:56%;top:44%;width:36%','sway',-3);
+R+=piece('0 0 280 240',savoy,lab(168,26,'Savooiekool','fijn snijden',-6,'M186 50q-6 10-16 16'),'right:0;top:62%;width:76%','',0);
+R+=piece('0 0 300 240',herbsR,'','right:-4%;top:68%;width:104%','sway',-4);
+R+=piece('0 0 230 160',toast,'','right:14%;top:82%;width:74%','',0);
+document.getElementById('decoL').innerHTML=L;
+document.getElementById('decoR').innerHTML=R;
 }
 </script>
 </body>
