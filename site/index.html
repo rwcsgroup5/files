@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pluk – What can I cook?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly farm noticeboard, plain and helpful, Pluk's own bilingual tone
+   IDEA: the harvest table at pick-up: your crops laid out, a recipe card for what you can make
+   PICTURE: the working tool itself: harvest chips, fridge, basics, then live-ranked recipe cards
+   COLOUR and TYPE: Pluk's white + harvest orange #f7651c, leaf green only for crops; Amatic SC + Hanken Grotesk
+   LAYOUT: inputs column left, results right; stacks below 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130f);--ink:light-dark(#1c1a17,#f1ece4);--mut:light-dark(#6b655c,#a69e92);--or:#f7651c;--ord:light-dark(#c4470a,#ff8a4c);--leaf:light-dark(#2f6b3a,#86c993);--leafbg:light-dark(#eaf3eb,#1d2a1f);--line:light-dark(#e8e3db,#2e2a24);--card:light-dark(#faf8f5,#1c1915);--warnbg:light-dark(#fff1e8,#2c1d13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Amatic SC","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,76px);font-weight:400;letter-spacing:.01em}
+h1 .o{color:var(--or)}
+.top{padding-bottom:16px}
+.lede{font-size:17px;max-width:62ch;margin:10px 0 4px}
+.lede .o{color:var(--ord)}
+.src{font-size:13px;color:var(--mut);margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}.dot.live{background:var(--leaf)}
+.tool{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-top:16px;align-items:start}
+.panel{display:grid;gap:22px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.panel section{border-top:2px solid var(--ink);padding-top:12px}
+.panel h2{font-size:32px}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.chip.crop[aria-pressed=true]{background:var(--leafbg);border-color:var(--leaf);color:var(--leaf);font-weight:600}
+.chip.crop[aria-pressed=false]{text-decoration:line-through;color:var(--mut)}
+.chip.fr[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+.chip.unk{border-style:dashed;color:var(--mut)}
+.chip .x{font-size:16px;line-height:1}
+.sub{font-size:12px;color:var(--mut);margin:10px 0 6px;font-weight:600}
+.add{display:flex;gap:6px;margin-bottom:8px;position:relative}
+.add input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;min-height:0;margin-bottom:6px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.checks label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.checks input,.tog input{width:20px;height:20px;accent-color:var(--or);flex:none}
+.row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{font:inherit;font-size:20px;width:44px;height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.step output{min-width:36px;text-align:center;font-weight:700}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.results h2{font-size:clamp(34px,4vw,48px)}
+.results h2 .o{color:var(--or)}
+.rsub{color:var(--mut);margin:4px 0 16px;font-size:15px}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{margin:0;font-size:20px;line-height:1.25}
+.nl{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.pill{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--leafbg);color:var(--leaf)}
+.pill.no{background:var(--warnbg);color:var(--ord)}
+.meta{font-size:14px;color:var(--mut);margin:8px 0}
+.meta b{color:var(--ink);font-weight:600}
+.used{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--leafbg);color:var(--leaf);white-space:nowrap}
+.tag.f{background:var(--warnbg);color:var(--ord)}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ord)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;padding-top:4px}
+.rec h4{margin:0 0 6px;font-size:14px}
+.ing{list-style:none;margin:0;padding:0;font-size:15px}
+.ing li{padding:5px 0;border-bottom:1px solid var(--line)}
+.ing .q{font-weight:700;white-space:nowrap}
+.ing em{font-style:normal;font-size:13px;color:var(--ord);font-weight:600}
+.ing small{color:var(--mut)}
+.ing li.skip{color:var(--mut)}
+.ing li.miss{color:var(--ord);font-weight:600}
+.ing a{color:var(--leaf)}
+.leaf{width:12px;height:12px;vertical-align:-1px;fill:var(--leaf);margin-right:3px}
+ol.steps{margin:0;padding-left:20px;font-size:15px}ol.steps li{margin-bottom:6px}
+.vegnote{margin:0 0 16px}.tip{grid-column:1/-1;font-size:14px;margin:0;padding:10px 12px;border-left:3px solid var(--or);background:var(--warnbg);border-radius:0 8px 8px 0}
+.more{font:inherit;font-weight:700;margin-top:12px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.empty{padding:18px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut)}
+.foot{border-top:1px solid var(--line);font-size:13px;color:var(--mut);padding-top:20px}
+.foot p{margin:0 0 6px;max-width:90ch}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}}
+@media(max-width:600px){.rec{grid-template-columns:minmax(0,1fr)}.checks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1><span class="o">Wat kook ik?</span> What can I cook?</h1>
+  <p class="lede">Recipes built from <span class="o">this week's Pluk harvest</span>, matched to what's already in your fridge. Tell us what you have; the list re-sorts as you go.</p>
+  <p class="src"><span class="dot" id="dot"></span><span id="src">Harvest list: snapshot of plukcsa.nl, 1 December 2026</span></p>
+</div></header>
+
+<main class="band tool wrap">
+  <aside class="panel" aria-label="Your kitchen">
+    <section>
+      <h2>Your harvest this week</h2>
+      <p class="hint">Everything is on. Tap what you didn't take home.</p>
+      <div class="chips" id="crops"></div>
+      <p class="sub">Herbs</p>
+      <div class="chips" id="herbs"></div>
+    </section>
+    <section>
+      <h2>In your fridge &amp; cupboard</h2>
+      <p class="hint">Type in Dutch or English, or tap below.</p>
+      <form class="add" id="fform"><input id="fin" placeholder="e.g. eieren, feta, rookworst" autocomplete="off" aria-label="Add something from your fridge"><button class="btn" type="submit">Add</button></form>
+      <div class="sugg" id="sugg"></div>
+      <div class="chips" id="fridge"></div>
+    </section>
+    <section>
+      <h2>Do you have these basics?</h2>
+      <p class="hint">Salt, pepper and water we assume you have.</p>
+      <div class="checks" id="basics"></div>
+    </section>
+    <section class="row">
+      <div><p class="sub" style="margin-top:0">People</p>
+        <div class="step"><button type="button" id="minus" aria-label="Fewer people">−</button><output id="serv">2</output><button type="button" id="plus" aria-label="More people">+</button></div></div>
+      <label class="tog"><input type="checkbox" id="veg"> Vegetarian</label>
+    </section>
+  </aside>
+
+  <section class="results" aria-live="polite">
+    <h2 id="rtitle"></h2>
+    <p class="rsub" id="rsub"></p>
+    <p class="tip vegnote" id="vegnote" hidden><b>Vegetarian:</b> no meat or fish in any recipe. Spek and rookworst become smoked tofu or vegetarian rookworst, anchovy is left out, stock is vegetable stock and Parmesan becomes a vegetarian hard cheese. Some other cheeses (including some Gouda and feta) are made with animal rennet, so check the label.</p>
+    <div class="list" id="ready"></div>
+    <div id="almostWrap"><h2 style="font-size:32px;margin-top:28px">Almost there</h2><p class="rsub">One or two things short. Each card says what you'd need.</p><div class="list" id="almost"></div></div>
+    <button class="more" id="more" type="button"></button>
+    <div class="list" id="rest" hidden style="margin-top:12px"></div>
+  </section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <p><b>Prototype.</b> Sample recipes written by Claude for the harvest listed on plukcsa.nl on 1 December 2026. Recipes haven't been tested in a kitchen yet; check them and any allergens before publishing.</p>
+  <p>Embedded on plukcsa.nl, this page reads the current harvest straight from Pluk's own crop list. On its own web address it reads a harvest list that updates automatically every week. Cola plant and lungwort are on the harvest list but not used in these recipes; see their crop pages for Pluk's tips.</p>
+</div></footer>
+
+<script>
+{
+const SNAP_DATE='1 December 2026';
+// key, Dutch name (as on plukcsa.nl), English, crop page slug, group
+const CROPS=[
+['cavolo','Palmkool','Cavolo nero','Palmkool-Dinosaur-Kale','veg'],
+['aardpeer','Aardpeer','Jerusalem artichoke','Aardpeer-Jerusalem-artichoke','veg'],
+['radicchio','Radicchio','Radicchio','Radicchio','veg'],
+['puntarelle','Puntarelle','Puntarelle','Puntarelle','veg'],
+['chinese','Chinese kool','Chinese cabbage','Chinese-Kool-Chinese-Cabbage','veg'],
+['kale','Boerenkool','Kale','Boerenkool-Kale','veg'],
+['savoy','Savooiekool','Savoy cabbage','Savooiekool-Savoy-Cabbage','veg'],
+['onion','Uien','Onions','Uien-Onions','veg'],
+['daikon','Daikon','Daikon','Daikon','veg'],
+['garlic','Knoflook','Garlic','Knoflook-Garlic','veg'],
+['turnip','Meiraap','Turnip','Meiraap-Turnip','veg'],
+['tatsoi','Tatsoi','Tatsoi','Tatsoi','veg'],
+['chard','Snijbiet','Chard','Snijbiet-Chard','veg'],
+['escarole','Andijvie','Escarole','Andijvie-Escarole','veg'],
+['lettuce','Kropsla','Head lettuce','Kropsla-Head-lettuce','veg'],
+['pakchoi','Pak Soi','Pak choi','Pak-Soi-Pak-Choi','veg'],
+['orach','Tuinmelde Rood','Red orach','Tuinmelde-Rood-Red-Orach','veg'],
+['dill','Dille','Dill','Dille-Dill','herb'],
+['verbena','Citroen Verbena','Lemon verbena','Citroen-Verbena-Lemon-Verbena','herb'],
+['coriander','Koriander','Coriander','Koriander-Coriander-1','herb'],
+['mint','Munt','Mint','Munt-Mint','herb'],
+['thyme','Thijm','Thyme','Thijm-Thyme','herb'],
+['fennel','Bronzen Venkel','Bronze fennel','Bronzen-Venkel-Bronze-fennel','herb'],
+['oregano','Oregano','Oregano','Oregano','herb'],
+['chives','Bieslook','Chives','Bieslook-Chives','herb'],
+['cola','Cola kruid','Cola plant','Cola-kruid-Cola-plant','herb'],
+['lemonbalm','Citroenmelisse','Lemon balm','Citroenmelisse-Lemonbalm','herb'],
+['lungwort','Longkruid','Lungwort','Longkruid-Lungwort','herb']
+].map(([k,nl,en,url,g])=>({k,nl,en,url,g}));
+const CROP=Object.fromEntries(CROPS.map(c=>[c.k,c]));
+
+const FRIDGE={egg:['eggs','ei eieren egg eggs'],milk:['milk','melk milk'],cream:['cream','room slagroom kookroom cream'],cremefraiche:['crème fraîche','creme fraiche crème fraîche zure room sour cream'],yogurt:['yoghurt','yoghurt yogurt kwark'],parmesan:['Parmesan','parmezaan parmesan parmigiano pecorino grana'],feta:['feta','feta'],goatcheese:['goat cheese','geitenkaas goat cheese chevre'],cheese:['cheese (Gouda, cheddar)','kaas cheese gouda cheddar geraspte kaas belegen'],bacon:['bacon / spekjes','spek spekjes bacon pancetta lardons'],sausage:['smoked sausage (rookworst)','rookworst smoked sausage worst sausage'],anchovy:['anchovies','ansjovis anchovy anchovies'],tofu:['tofu','tofu'],smokedtofu:['smoked tofu','gerookte tofu smoked tofu tempeh'],vegsausage:['vegetarian rookworst','vega rookworst vegetarische rookworst veggie sausage vegan sausage'],lemon:['lemon','citroen lemon'],lime:['lime','limoen lime'],potato:['potatoes','aardappel aardappelen potato potatoes krieltjes'],pasta:['pasta','pasta spaghetti penne linguine tagliatelle'],rice:['rice','rijst rice'],noodles:['noodles','noedels noodles mie ramen udon'],bread:['bread','brood bread stokbrood baguette zuurdesem sourdough'],walnuts:['walnuts','walnoten walnuts noten nuts'],ginger:['fresh ginger','gember ginger']};
+const BASICS={butter:'Butter',oliveoil:'Olive oil',oil:'Sunflower oil',flour:'Flour',sugar:'Sugar',honey:'Honey',vinegar:'Vinegar',soy:'Soy sauce',mustard:'Mustard',stock:'Stock cube',chilli:'Chilli flakes',sesame:'Sesame oil'};
+const DEF_BASICS=['butter','oliveoil','oil','flour','sugar','vinegar','mustard','stock'];
+const ALWAYS=new Set(['water']);
+const MEAT=new Set(['bacon','sausage','anchovy']);
+const VEGSWAP={sausage:'vegsausage',bacon:'smokedtofu'};
+const VEGNAME={parmesan:'vegetarian hard cheese',stock:'vegetable stock cube'};
+const SUBS={vegsausage:['smokedtofu'],smokedtofu:['vegsausage','tofu'],milk:['cream'],butter:['oliveoil','oil'],oil:['oliveoil'],oliveoil:['oil'],sesame:['oil','oliveoil'],honey:['sugar'],sugar:['honey'],lemon:['lime','vinegar'],lime:['lemon','vinegar'],vinegar:['lemon','lime'],cream:['cremefraiche','milk'],cremefraiche:['cream','yogurt'],yogurt:['cremefraiche'],feta:['goatcheese','parmesan'],goatcheese:['feta'],parmesan:['cheese'],cheese:['parmesan'],bacon:['sausage'],sausage:['bacon'],noodles:['rice','pasta'],rice:['noodles'],
+cavolo:['kale','savoy'],kale:['cavolo','savoy'],savoy:['kale','cavolo','chinese'],chinese:['savoy','pakchoi'],pakchoi:['tatsoi','chinese'],tatsoi:['pakchoi','chard'],chard:['orach','tatsoi','pakchoi'],orach:['chard'],lettuce:['escarole'],escarole:['lettuce','radicchio'],turnip:['daikon'],daikon:['turnip'],dill:['fennel','chives'],fennel:['dill'],coriander:['mint','chives'],mint:['lemonbalm'],lemonbalm:['mint','verbena'],verbena:['lemonbalm'],thyme:['oregano'],oregano:['thyme']};
+
+// Ingredient: [key, quantity for 2 people, unit, optional?, note]
+const R=[
+{t:'Cavolo nero pasta with garlic & lemon',nl:'Pasta met palmkool, knoflook en citroen',min:20,ing:[['pasta',200,'g'],['cavolo',200,'g'],['garlic',3,'clove'],['oliveoil',4,'tbsp'],['lemon',.5,'',1,'zest and juice'],['parmesan',30,'g',1,'grated'],['chilli',.5,'tsp',1]],steps:['Cook the pasta in well-salted water.','Strip the leaves from the stalks and shred them. Add them to the pasta for the last 4 minutes.','Meanwhile warm the oil with the sliced garlic (and chilli) over low heat for 2 minutes; don\'t let it brown.','Drain, keeping a cup of the cooking water. Toss everything in the garlic oil with a splash of that water, the lemon and the cheese.']},
+{t:'Boerenkoolstamppot',nl:'Boerenkoolstamppot met rookworst',vnl:'Boerenkoolstamppot (vegetarisch)',min:35,ing:[['potato',600,'g'],['kale',300,'g'],['milk',100,'ml'],['butter',30,'g'],['mustard',1,'tbsp',1],['sausage',1,'',1,'about 275 g']],steps:['Peel the potatoes, cut into chunks, cover with water and bring to the boil.','Strip and finely chop the kale. After 10 minutes, lay it on top of the potatoes, lid on, and cook 10 minutes more.',['Heat the sausage in hot (not boiling) water for 10 minutes.','Heat the vegetarian rookworst as the pack says, if using.'],['Drain the potatoes and kale, mash with the butter and warm milk. Season with mustard, salt and pepper. Slice the sausage on top.','Drain the potatoes and kale, mash with the butter and warm milk. Season with mustard, salt and pepper. Slice the vegetarian rookworst on top, if using.']],tip:'Kale is sweetest after a frost, which is exactly now.'},
+{t:'Puntarelle alla romana',nl:'Puntarelle op Romeinse wijze',min:40,ing:[['puntarelle',1,'head'],['garlic',1,'clove'],['anchovy',3,'fillet',1],['oliveoil',3,'tbsp'],['vinegar',1,'tbsp','','white wine vinegar if you have it']],steps:['Pull off the tough outer leaves (save them to sauté like chicory). Cut the inner shoots lengthwise into thin strips.','Soak the strips in ice-cold water for 30 minutes until they curl; this takes the edge off the bitterness.',['Mash the garlic and anchovy with a pinch of salt, then whisk in the vinegar and oil.','Mash the garlic with a pinch of salt, then whisk in the vinegar and oil. A few chopped capers add a salty kick, if you have them.'],'Drain the puntarelle very well, toss with the dressing and serve straight away.']},
+{t:'Roasted Jerusalem artichokes with thyme',nl:'Geroosterde aardpeer met tijm',min:40,ing:[['aardpeer',500,'g'],['garlic',4,'clove','','unpeeled'],['thyme',4,'sprig'],['oliveoil',3,'tbsp'],['lemon',.5,'',1]],steps:['Heat the oven to 220°C. Scrub the aardpeer (no need to peel) and halve the big ones.','Toss with oil, thyme, the garlic cloves and salt on a baking tray.','Roast 30–35 minutes, turning once, until golden outside and soft inside.','Squeeze over the lemon and the soft roasted garlic.'],tip:'Aardpeer can give some people wind. Go easy the first time.'},
+{t:'Jerusalem artichoke soup with chives',nl:'Aardpeersoep met bieslook',min:35,ing:[['aardpeer',400,'g'],['onion',1,''],['garlic',1,'clove'],['butter',20,'g'],['stock',1,'cube'],['water',600,'ml'],['cream',50,'ml',1],['chives',1,'handful']],steps:['Chop the onion and garlic and soften in the butter for 5 minutes.','Add the scrubbed, sliced aardpeer, the water and stock cube. Simmer 20 minutes until soft.','Blend until smooth, stir in the cream and season.','Serve with plenty of chopped chives.']},
+{t:'Seared radicchio with honey & feta',nl:'Gegrilde radicchio met honing en feta',min:15,ing:[['radicchio',1,'head'],['oliveoil',2,'tbsp'],['honey',1,'tbsp'],['vinegar',1,'tbsp','','balsamic is lovely here'],['feta',75,'g',1],['walnuts',30,'g',1],['thyme',2,'sprig',1]],steps:['Cut the radicchio into wedges through the core so they hold together.','Brush with oil and sear in a hot pan 2–3 minutes per side until the edges char.','Stir the honey into the vinegar and drizzle over.','Crumble over the feta, walnuts and thyme leaves.']},
+{t:'Garlicky pak choi & tatsoi stir-fry',nl:'Roerbak van paksoi en tatsoi met rijst',min:25,ing:[['rice',150,'g'],['pakchoi',300,'g'],['tatsoi',100,'g',1],['garlic',2,'clove'],['ginger',1,'',1,'2 cm, grated'],['oil',1,'tbsp'],['soy',2,'tbsp'],['sesame',1,'tsp',1],['tofu',200,'g',1,'cubed'],['coriander',1,'handful',1]],steps:['Cook the rice. If using tofu, fry the cubes golden in a little oil first and set aside.','Separate pak choi stems from leaves and slice the stems.','Heat the oil until very hot. Fry garlic and ginger 30 seconds, add stems for 2 minutes, then leaves and tatsoi for 1 minute.','Add soy sauce and a splash of water, toss, return the tofu. Finish with sesame oil and coriander, over the rice.']},
+{t:'Chinese cabbage & daikon slaw',nl:'Frisse salade van Chinese kool en daikon',min:15,ing:[['chinese',300,'g'],['daikon',150,'g'],['coriander',1,'handful'],['mint',1,'handful',1],['vinegar',2,'tbsp','','rice vinegar if you have it'],['soy',1,'tbsp'],['sugar',1,'tsp'],['sesame',1,'tsp',1],['lime',.5,'',1]],steps:['Shred the cabbage finely and cut the daikon into thin matchsticks.','Whisk vinegar, soy, sugar, sesame oil and lime juice.','Toss with the vegetables and leave 5 minutes to soften slightly.','Fold in the herbs just before serving.']},
+{t:'Savoy cabbage with crispy bacon & mustard',nl:'Savooiekool met spekjes en mosterd',vt:'Savoy cabbage with onion & mustard',vnl:'Savooiekool met ui en mosterd',min:25,ing:[['savoy',.5,'head'],['onion',1,''],['bacon',100,'g',1],['butter',20,'g'],['mustard',1,'tsp']],steps:['Shred the cabbage and blanch 3 minutes in salted water. Drain well.',['Fry the bacon until crisp and lift it out.','Fry the smoked tofu in small cubes until crisp and lift it out, if using.'],['Soften the sliced onion in the butter (and bacon fat) for 5 minutes, then stir in the cabbage for 3–4 minutes.','Soften the sliced onion in the butter for 5 minutes, then stir in the cabbage for 3–4 minutes.'],['Stir in mustard and pepper, scatter the bacon over. Good with potatoes or as a side.','Stir in mustard and pepper, scatter the tofu over. Good with potatoes or as a side.']]},
+{t:'Honey-roasted turnip & daikon',nl:'Geroosterde meiraap en daikon met honing',min:35,ing:[['turnip',300,'g'],['daikon',200,'g'],['oliveoil',2,'tbsp'],['honey',1,'tbsp'],['thyme',3,'sprig']],steps:['Heat the oven to 200°C. Cut turnip and daikon into wedges.','Toss with oil, thyme and salt and roast 25 minutes.','Drizzle with honey and roast 5 minutes more until glossy and browned at the edges.']},
+{t:'Chard & dill frittata',nl:'Frittata met snijbiet en dille',min:25,ing:[['egg',5,''],['chard',250,'g'],['onion',1,''],['dill',1,'handful'],['oliveoil',2,'tbsp'],['feta',60,'g',1]],steps:['Separate chard stems from leaves. Slice the stems and onion and fry 5 minutes in an ovenproof pan.','Add the chopped leaves and stir until wilted.','Beat the eggs with chopped dill, salt and pepper and pour over. Crumble on the feta.','Cook on low heat 8 minutes until the edges set, then 3–4 minutes under the grill (or with a lid) until just firm.']},
+{t:'Andijviestamppot',nl:'Andijviestamppot met spekjes',vnl:'Andijviestamppot (vegetarisch)',min:30,ing:[['potato',600,'g'],['escarole',300,'g'],['milk',100,'ml'],['butter',30,'g'],['bacon',100,'g',1],['cheese',50,'g',1,'young Gouda, diced'],['mustard',1,'tsp',1]],steps:['Peel and boil the potatoes for about 20 minutes.',['Meanwhile wash and finely shred the escarole, and fry the bacon until crisp.','Meanwhile wash and finely shred the escarole. Fry the smoked tofu in small cubes until crisp, if using.'],'Mash the potatoes with butter and warm milk.',['Fold in the raw escarole (the heat wilts it), the bacon, cheese and mustard. Season and eat right away.','Fold in the raw escarole (the heat wilts it), the tofu, cheese and mustard. Season and eat right away.']]},
+{t:'Butterhead salad with herb vinaigrette',nl:'Kropsla met kruidenvinaigrette',min:10,ing:[['lettuce',1,'head'],['orach',1,'handful',1],['chives',1,'handful'],['dill',.5,'handful',1],['oliveoil',3,'tbsp'],['vinegar',1,'tbsp'],['mustard',1,'tsp'],['honey',1,'tsp',1],['egg',2,'',1,'boiled']],steps:['Whisk mustard, vinegar, honey and a pinch of salt, then whisk in the oil.','Chop the herbs and stir them into the dressing.','Tear the lettuce and orach leaves into a bowl.','Dress just before serving. Add boiled eggs (8 minutes, quartered) to make it a meal.']},
+{t:'Daikon & pak choi noodle soup',nl:'Noedelsoep met daikon en paksoi',min:20,ing:[['noodles',150,'g'],['water',900,'ml'],['stock',1,'cube'],['soy',2,'tbsp'],['garlic',2,'clove'],['ginger',1,'',1,'2 cm, sliced'],['daikon',150,'g'],['pakchoi',1,'head'],['egg',2,'',1],['coriander',1,'handful'],['chilli',.5,'tsp',1]],steps:['Bring the water to the boil with the stock cube, sliced garlic, ginger and soy sauce.','Add thinly sliced daikon and simmer 5 minutes.','Add the noodles and cook as the pack says; add the pak choi for the last 2 minutes.','Soft-boil the eggs separately (6½ minutes). Serve the soup topped with eggs, coriander and chilli.']},
+{t:'Fresh mint & lemon verbena tea',nl:'Verse thee van munt en citroenverbena',min:10,ing:[['mint',1,'handful'],['verbena',4,'sprig',1],['lemonbalm',4,'sprig',1],['water',500,'ml'],['honey',1,'tsp',1],['lemon',.25,'',1,'a slice']],steps:['Rinse the herbs and bruise them lightly in your hands.','Pour over the water just off the boil and steep 5–7 minutes.','Sweeten with honey if you like. Also great chilled as iced tea.']},
+{t:'Green herb sauce',nl:'Groene kruidensaus (salsa verde)',min:10,ing:[['dill',1,'handful'],['chives',1,'handful',1],['oregano',.5,'handful',1],['fennel',.5,'handful',1],['garlic',1,'clove'],['oliveoil',6,'tbsp'],['vinegar',1,'tbsp'],['mustard',1,'tsp',1],['anchovy',2,'fillet',1]],steps:['Chop all the herbs finely: about two big handfuls in total.',['Crush the garlic (and anchovy) with a pinch of salt.','Crush the garlic with a pinch of salt.'],'Stir everything together and taste for salt and sharpness.',['Spoon over roasted vegetables, potatoes, eggs or fish. Keeps 3 days in the fridge under a layer of oil.','Spoon over roasted vegetables, potatoes or eggs. Keeps 3 days in the fridge under a layer of oil.']]},
+{t:'Onion soup with thyme & cheese toast',nl:'Uiensoep met tijm en kaastoast',min:60,ing:[['onion',500,'g'],['butter',30,'g'],['thyme',4,'sprig'],['flour',1,'tbsp',1],['stock',2,'cube'],['water',800,'ml'],['bread',2,'slice',1],['cheese',50,'g',1,'grated']],steps:['Slice the onions thinly and cook slowly in the butter for 35–40 minutes, stirring now and then, until deep golden.','Stir in the thyme leaves and flour for 1 minute.','Add the water and stock cubes and simmer 15 minutes. Season.','Toast the bread with the cheese under the grill and float it on the soup.']},
+{t:'Crispy kale chips',nl:'Krokante boerenkoolchips',min:25,ing:[['kale',150,'g'],['oliveoil',1,'tbsp'],['chilli',.5,'tsp',1],['parmesan',15,'g',1,'finely grated']],steps:['Heat the oven to 150°C. Strip the leaves from the stalks and tear into crisp-sized pieces.','Dry them very well, then massage in the oil and a pinch of salt.','Spread in one layer and bake 15–20 minutes, turning once, until crisp but still green.',['Sprinkle with chilli or Parmesan while warm.','Sprinkle with chilli or vegetarian hard cheese while warm.']]}
+];
+
+const PL={clove:'cloves',head:'heads',bunch:'bunches',handful:'handfuls',sprig:'sprigs',fillet:'fillets',cube:'cubes',slice:'slices'};
+const LEAF='<svg class="leaf" viewBox="0 0 12 12" aria-hidden="true"><path d="M11 1C5 1 1 4 1 9c0 .7.1 1.3.3 2C2 7 5 4.5 8 3.5 5.5 5 3.3 7.3 2.4 10.6 3.4 11 4.4 11 5 11c4 0 6-4 6-10z"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// ---------- state ----------
+let available=CROPS.map(c=>c.k), extraCrops=[];
+const st={off:[],fridge:[],unknown:[],basics:DEF_BASICS.slice(),serv:2,veg:false,showAll:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('pluk-cook-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('pluk-cook-v1',JSON.stringify(st))}catch(e){}};
+
+const crop=k=>CROP[k];
+const nameOf=k=>{if(st.veg&&VEGNAME[k])return VEGNAME[k];const c=crop(k);if(c)return c.en===c.nl?c.en.toLowerCase():c.en.toLowerCase()+' ('+c.nl.toLowerCase()+')';if(FRIDGE[k])return FRIDGE[k][0];if(BASICS[k])return BASICS[k].toLowerCase();return k};
+const has=k=>ALWAYS.has(k)||(crop(k)?available.includes(k)&&!st.off.includes(k):st.fridge.includes(k)||st.basics.includes(k));
+
+function frac(v){const w=Math.floor(v),r=v-w;const opts=[[0,''],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[1,'']];let b=opts[0];for(const o of opts)if(Math.abs(o[0]-r)<Math.abs(b[0]-r))b=o;const W=b[0]===1?w+1:w;if(!W&&!b[1])return '¼';return (W?W:'')+b[1]}
+function qty(q,u){if(q==null)return '';let v=q*st.serv/2;if(u==='g'||u==='ml'){v=v>=50?Math.round(v/10)*10:Math.max(5,Math.round(v/5)*5);return v+' '+u}const n=frac(v);const unit=u?(v>1&&PL[u]?PL[u]:u):'';return n+(unit?' '+unit:'')}
+
+function plan(r){const lines=[],missing=[],crops=new Set(),fromFridge=new Set();
+  for(let [k,q,u,o,note] of r.ing){
+    if(st.veg&&MEAT.has(k)){if(VEGSWAP[k])k=VEGSWAP[k];else if(o)continue;else return null}
+    let use=null,orig=null;
+    if(has(k))use=k;else for(const a of SUBS[k]||[])if(has(a)&&!(st.veg&&MEAT.has(a))){use=a;orig=k;break}
+    if(use&&orig==='butter'&&u==='g'&&(use==='oliveoil'||use==='oil')){q=Math.max(1,Math.round(q/15));u='tbsp'}
+    if(use){if(crop(use))crops.add(use);if(st.fridge.includes(use))fromFridge.add(use);lines.push({k:use,orig,q,u,o,note})}
+    else if(o)lines.push({k,q,u,o,note,skip:1});
+    else{missing.push(k);lines.push({k,q,u,o,note,miss:1})}
+  }
+  return {r,lines,missing,crops,fromFridge}}
+
+function card(p){const r=p.r;const ok=!p.missing.length;
+  const pill=ok?'<span class="pill ok">Ready to cook</span>':'<span class="pill no">Need '+p.missing.length+'</span>';
+  const used=[...p.crops].map(k=>'<span class="tag">'+LEAF+esc(crop(k).nl)+'</span>').join('')+[...p.fromFridge].map(k=>'<span class="tag f">'+esc(st.veg&&VEGNAME[k]||FRIDGE[k][0])+'</span>').join('');
+  const need=ok?'':' · <b>you\'d need: '+esc(p.missing.map(nameOf).join(', '))+'</b>';
+  const li=p.lines.map(l=>{const c=crop(l.k);const nm=c?LEAF+'<a href="https://plukcsa.nl/'+encodeURIComponent(c.url)+'" target="_blank" rel="noopener">'+esc(nameOf(l.k))+'</a>':esc(nameOf(l.k));
+    return '<li class="'+(l.skip?'skip':l.miss?'miss':'')+'"><span class="q">'+esc(qty(l.q,l.u))+'</span> '+nm+(l.note?', '+esc(l.note):'')+(l.orig?' <em>instead of '+esc(nameOf(l.orig))+'</em>':'')+(l.o&&!l.skip?' <small>(optional)</small>':'')+(l.skip?' <small>(optional, skip it)</small>':'')+(l.miss?' <small>(you need this)</small>':'')+'</li>'}).join('');
+  return '<article class="card"><div class="ch"><div><h3>'+esc(st.veg&&r.vt||r.t)+'</h3><p class="nl">'+esc(st.veg&&r.vnl||r.nl)+'</p></div>'+pill+'</div><p class="meta">'+r.min+' min · for '+st.serv+' · uses '+p.crops.size+' from your harvest'+need+'</p><div class="used">'+used+'</div><details><summary>Show recipe</summary><div class="rec"><div><h4>Ingredients</h4><ul class="ing">'+li+'</ul></div><div><h4>Method</h4><ol class="steps">'+r.steps.map(s=>Array.isArray(s)?s[st.veg?1:0]:s).filter(Boolean).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>'+(r.tip?'<p class="tip">'+esc(r.tip)+'</p>':'')+'</div></details></article>'}
+
+function renderResults(){
+  const ps=R.map(plan).filter(Boolean).sort((a,b)=>a.missing.length-b.missing.length||b.fromFridge.size-a.fromFridge.size||b.crops.size-a.crops.size);
+  const ready=ps.filter(p=>!p.missing.length),almost=ps.filter(p=>p.missing.length&&p.missing.length<=2),rest=ps.filter(p=>p.missing.length>2);
+  $('rtitle').innerHTML=ready.length?'<span class="o">'+ready.length+'</span> '+(ready.length===1?'recipe':'recipes')+' you can cook now':'Nothing ready yet';
+  $('rsub').textContent=st.fridge.length?'Recipes that use what\'s in your fridge come first.':'Add what\'s in your fridge to move the best matches to the top.';
+  $('vegnote').hidden=!st.veg;
+  $('ready').innerHTML=ready.length?ready.map(card).join(''):'<p class="empty">Tick a few more basics or add fridge items, and recipes will appear here.</p>';
+  $('almostWrap').hidden=!almost.length;$('almost').innerHTML=almost.map(card).join('');
+  $('more').hidden=!rest.length;$('more').textContent=(st.showAll?'Hide':'Show')+' '+rest.length+' more that need 3+ items';
+  $('rest').hidden=!st.showAll;$('rest').innerHTML=st.showAll?rest.map(card).join(''):'';
+}
+
+function renderInputs(){
+  const chip=c=>'<button type="button" class="chip crop" data-crop="'+c.k+'" aria-pressed="'+!st.off.includes(c.k)+'">'+esc(c.nl)+(c.nl!==c.en?' <small>· '+esc(c.en)+'</small>':'')+'</button>';
+  const av=CROPS.filter(c=>available.includes(c.k));
+  const ex=extraCrops.map(t=>'<span class="chip unk" title="No recipes for this crop yet">'+esc(t)+'</span>').join('');
+  $('crops').innerHTML=av.filter(c=>c.g==='veg').map(chip).join('')+ex;
+  $('herbs').innerHTML=av.filter(c=>c.g==='herb').map(chip).join('');
+  $('fridge').innerHTML=Object.keys(FRIDGE).filter(k=>!(st.veg&&MEAT.has(k))).map(k=>'<button type="button" class="chip fr" data-fr="'+k+'" aria-pressed="'+st.fridge.includes(k)+'">'+esc(st.veg&&VEGNAME[k]||FRIDGE[k][0])+'</button>').join('')+st.unknown.map((t,i)=>'<button type="button" class="chip unk" data-unk="'+i+'" title="Not used in this week\'s recipes">'+esc(t)+' <span class="x" aria-label="remove">×</span></button>').join('');
+  $('basics').innerHTML=Object.keys(BASICS).map(k=>'<label><input type="checkbox" data-b="'+k+'"'+(st.basics.includes(k)?' checked':'')+'> '+esc(BASICS[k])+'</label>').join('');
+  $('serv').textContent=st.serv;$('veg').checked=st.veg;
+}
+const update=()=>{save();renderInputs();renderResults()};
+
+// ---------- fridge text input ----------
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function lookup(q){q=norm(q);if(!q)return [];return Object.keys(FRIDGE).filter(k=>norm(FRIDGE[k][1]+' '+FRIDGE[k][0]).split(/\s+/).some(w=>w.startsWith(q))||norm(FRIDGE[k][1]).includes(q))}
+function addText(txt){for(const part of txt.split(/[,;]+/)){const p=part.trim();if(!p)continue;const n=norm(p);const exact=Object.keys(FRIDGE).find(k=>norm(FRIDGE[k][1]).split(/\s+/).includes(n)||norm(FRIDGE[k][1]).includes(n)&&n.includes(' '));const m=exact||lookup(p)[0];
+  const c=CROPS.find(c=>norm(c.nl)===n||norm(c.en)===n);
+  if(c){st.off=st.off.filter(k=>k!==c.k)}else if(m){if(!st.fridge.includes(m))st.fridge.push(m)}else if(!st.unknown.includes(p))st.unknown.push(p)}}
+$('fin').addEventListener('input',e=>{const ks=lookup(e.target.value).slice(0,6);$('sugg').innerHTML=ks.map(k=>'<button type="button" class="chip" data-sg="'+k+'">+ '+esc(FRIDGE[k][0])+'</button>').join('')});
+$('fform').addEventListener('submit',e=>{e.preventDefault();addText($('fin').value);$('fin').value='';$('sugg').innerHTML='';update()});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const k=b.dataset.sg;if(!st.fridge.includes(k))st.fridge.push(k);$('fin').value='';$('sugg').innerHTML='';update();$('fin').focus()});
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-crop]');if(c){const k=c.dataset.crop;st.off=st.off.includes(k)?st.off.filter(x=>x!==k):[...st.off,k];update();return}
+  const f=e.target.closest('[data-fr]');if(f){const k=f.dataset.fr;st.fridge=st.fridge.includes(k)?st.fridge.filter(x=>x!==k):[...st.fridge,k];update();return}
+  const u=e.target.closest('[data-unk]');if(u){st.unknown.splice(+u.dataset.unk,1);update();return}
+});
+$('basics').addEventListener('change',e=>{const k=e.target.dataset.b;if(!k)return;st.basics=e.target.checked?[...st.basics,k]:st.basics.filter(x=>x!==k);save();renderResults()});
+$('veg').addEventListener('change',e=>{st.veg=e.target.checked;update()});
+$('minus').addEventListener('click',()=>{st.serv=Math.max(1,st.serv-1);update()});
+$('plus').addEventListener('click',()=>{st.serv=Math.min(12,st.serv+1);update()});
+$('more').addEventListener('click',()=>{st.showAll=!st.showAll;save();renderResults()});
+
+// ---------- live harvest (works when this page is embedded on plukcsa.nl) ----------
+function applyItems(items){
+  const urls=items.map(i=>String(i.project_url||i.url||''));
+  available=CROPS.filter(c=>urls.includes(c.url)).map(c=>c.k);
+  extraCrops=items.filter(i=>!CROPS.some(c=>c.url===String(i.project_url||i.url))).map(i=>String(i.title_no_html||i.title||'').split('•')[0].trim()).filter(Boolean);
+  update();
+}
+async function loadLive(){
+  // 1) Embedded on plukcsa.nl itself: read Pluk's crop list directly.
+  if(/(^|\.)plukcsa\.nl$/.test(location.hostname)){
+    try{
+      const html=await (await fetch('/Pluk-Fruittuin-Harvest')).text();
+      const m=html.match(/filter_tags\\?"\s*:\s*\\?"([^"\\]*)/);if(!m)throw 0;
+      const tags=m[1].split(',').map(t=>t.trim()).filter(Boolean).map(t=>encodeURIComponent(t.replace(/\s+/g,'-'))).join(',');
+      const items=await (await fetch('/_api/v0/thumbnails/plukcsa?tags='+tags)).json();
+      if(!Array.isArray(items)||!items.length)throw 0;
+      applyItems(items);$('dot').classList.add('live');$('src').textContent='Harvest list: live from plukcsa.nl ('+items.length+' crops)';return;
+    }catch(e){}
+  }
+  // 2) Hosted elsewhere: read harvest.json next to this page (refreshed weekly by an automatic job).
+  try{
+    const r=await fetch('harvest.json',{cache:'no-cache'});if(!r.ok)throw 0;
+    const d=await r.json();if(!Array.isArray(d.crops)||!d.crops.length)throw 0;
+    applyItems(d.crops);$('dot').classList.add('live');
+    $('src').textContent='Harvest list from plukcsa.nl, updated '+String(d.updated||'').slice(0,10)+' ('+d.crops.length+' crops)';return;
+  }catch(e){}
+  // 3) Fallback: the snapshot built into this page.
+  $('src').textContent='Harvest list: snapshot of plukcsa.nl, '+SNAP_DATE;
+}
+update();loadLive();
+}
+</script>
+</body>
+</html>
