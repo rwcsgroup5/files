@@ -41,6 +41,7 @@ a{color:var(--dor)}
 .tally{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
 .vt{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
 .vt button{flex:1;min-height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;font:700 17px 'DM Sans';color:var(--ink);cursor:pointer}
+.vt button:disabled{cursor:default}
 .vt button.on{border-color:var(--or);background:var(--or);color:#fff}
 .mock{border:2px dashed var(--line);border-radius:16px;padding:12px;background:#FCFBF8}
 .mock .choice{cursor:default;margin:6px 0;padding:11px 12px}
@@ -68,6 +69,18 @@ a{color:var(--dor)}
   </div>
 
   <div class="card" id="why"></div>
+
+  <div class="card key" id="vote">
+    <div class="eyebrow">Your turn</div>
+    <h2>Which page would make you sign up?</h2>
+    <div class="vt" style="position:static;padding:4px 0 0;background:none"><button type="button" data-c="old">Old page</button><button type="button" data-c="new">New page</button></div>
+    <div id="vres" class="hidden" style="margin-top:12px">
+      <p style="margin:0 0 4px"><b>Votes at our stand</b> <span class="mini" id="vlive"></span></p>
+      <div class="mini">Old page</div><div class="bar"><span id="bo" style="width:0;background:#B9C4AC"></span><b id="no">0</b></div>
+      <div class="mini">New page</div><div class="bar"><span id="bn" style="width:0;background:var(--or)"></span><b id="nn">0</b></div>
+      <p class="mini" style="margin:4px 0 0" id="vnote">Thanks for voting! A quick poll of conference visitors, not research: Pluk!’s real test is with interested Amsterdammers.</p>
+    </div>
+  </div>
 
   <div class="card">
     <h3>What 8 interested non-members told us</h3>
@@ -115,6 +128,24 @@ function render(){
 document.querySelectorAll('#ver button').forEach(b=>b.onclick=()=>{st.v=b.dataset.v;render()});
 document.querySelectorAll('#freq button').forEach(b=>b.onclick=()=>{st.f=b.dataset.f;render()});
 render();
+// ---- shared stand poll (counts votes from every phone) ----
+const Q=new URLSearchParams(location.search);
+const API='https://abacus.jasoncameron.dev', NS='rwcsgroup5-pluk-stand-1712'+(Q.has('test')?'-test':'');
+const K='pluk_vote'+(Q.has('test')?'_test':'');
+let mine=null; try{mine=localStorage.getItem(K)}catch(e){}
+async function getv(k){try{const r=await fetch(`${API}/get/${NS}/${k}`,{cache:'no-store'});if(r.status===404)return 0;if(!r.ok)return null;return (await r.json()).value}catch(e){return null}}
+function draw(o,n){const t=o+n||1;$('no').textContent=o;$('nn').textContent=n;$('bo').style.width=(100*o/t)+'%';$('bn').style.width=(100*n/t)+'%'}
+async function refresh(){const [o,n]=await Promise.all([getv('old'),getv('new')]);
+  if(o===null||n===null){$('vlive').textContent='(counter offline: showing your vote only)';draw(mine==='old'?1:0,mine==='new'?1:0);return}
+  $('vlive').textContent='· live, '+(o+n)+' so far';draw(o,n)}
+function mark(){document.querySelectorAll('#vote button').forEach(b=>{b.classList.toggle('on',b.dataset.c===mine);b.disabled=!!mine})}
+document.querySelectorAll('#vote button').forEach(b=>b.onclick=async()=>{
+  if(mine)return; mine=b.dataset.c; try{localStorage.setItem(K,mine)}catch(e){}
+  mark(); $('vres').classList.remove('hidden');
+  try{await fetch(`${API}/hit/${NS}/${mine}`,{cache:'no-store'})}catch(e){}
+  refresh(); setInterval(refresh,8000)});
+if(Q.has('results')){$('vres').classList.remove('hidden');$('vnote').textContent='Stand results, updating every few seconds.';refresh();setInterval(refresh,8000)}
+else if(mine){mark();$('vres').classList.remove('hidden');refresh();setInterval(refresh,8000)}
 </script>
 </body>
 </html>
