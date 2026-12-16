@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the Pluk! price page · RWCS Group 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#EE6B2D;--dor:#C4501A;--gr:#4E6B47;--sage:#6E7F62;--pale:#DFE6D5;--bg:#F2EFE7;--ink:#2E2E2C;--mut:#6E6B64;--line:#E4DFD3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,h3{font-family:Lora,Georgia,serif;color:var(--gr);line-height:1.2;margin:0 0 8px}
+h1{font-size:26px;color:var(--or)}
+h2{font-size:21px}
+.eyebrow{font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--or);margin-bottom:4px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(60,50,30,.07)}
+.key{border-left:5px solid var(--or)}
+.muted{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--or);color:#fff;font:700 17px 'DM Sans',sans-serif;cursor:pointer;margin-top:10px}
+.btn.sec{background:#fff;color:var(--gr);border:2px solid var(--sage)}
+.btn:disabled{background:#C9C5BB;cursor:not-allowed}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:14px;border:2px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:#fff}
+.choice input{margin-top:4px;width:20px;height:20px;accent-color:var(--or);flex:none}
+.choice.on{border-color:var(--or);background:#FFF6F0}
+.price-lab{font-weight:700}
+.big{font-weight:700;font-size:18px}
+.impact{font-size:13px;color:var(--gr);font-style:italic}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 15px 'DM Sans';color:var(--ink);cursor:pointer}
+.seg button.on{border-color:var(--or);background:#FFF6F0;color:var(--dor)}
+.bar{height:22px;border-radius:6px;background:var(--pale);position:relative;margin:4px 0 10px;overflow:hidden}
+.bar>span{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar>b{position:absolute;right:8px;top:1px;font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--pale);color:var(--gr)}
+.hidden{display:none}
+.mini{font-size:12.5px;color:var(--mut)}
+a{color:var(--dor)}
+.foot{text-align:center;font-size:12px;color:var(--mut);margin-top:18px}
+.tally{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- STEP 1 -->
+<section id="s1">
+  <div class="card key">
+    <div class="eyebrow">Pluk! · try it yourself · 1 minute</div>
+    <h1>Would you join this farm?</h1>
+    <p>Pluk! is a self-harvest vegetable farm in Amsterdam Nieuw-West. Members pay once for a season (late April to early December) and pick their own organic vegetables on Friday to Sunday. Prices are solidarity-based: you choose what you can pay.</p>
+    <p class="muted">You will see the sign-up price page exactly as people in our survey did. Nothing is stored or sent anywhere.</p>
+  </div>
+  <div class="card">
+    <h2>How often would you harvest?</h2>
+    <div class="seg" id="freq">
+      <button type="button" data-f="w">Every week<br><span class="mini">33 harvests</span></button>
+      <button type="button" data-f="b">Every other week<br><span class="mini">17 harvests</span></button>
+    </div>
+    <button class="btn" id="go1" disabled>Show me the prices</button>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section id="s2" class="hidden">
+  <div class="card">
+    <div class="eyebrow">Sign up for the 2027 season</div>
+    <h2>What can you afford?</h2>
+    <p class="muted" id="intro"></p>
+    <div id="tiers"></div>
+    <label class="choice" data-v="none"><input type="radio" name="p" value="0"><div><span class="price-lab">None of these – I would not sign up</span></div></label>
+    <button class="btn" id="go2" disabled>Next</button>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section id="s3" class="hidden">
+  <div class="card">
+    <h2>Two quick questions</h2>
+    <p><b>Could you realistically afford the lowest price on this page?</b></p>
+    <div class="seg" id="aff"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="Not sure">Not sure</button><button type="button" data-v="No">No</button></div>
+    <p style="margin-top:16px"><b>Did this page put pressure on you to pay more than you want to?</b></p>
+    <div class="seg" id="prs"><button type="button" data-v="1">No</button><button type="button" data-v="2">A bit</button><button type="button" data-v="3">Yes</button></div>
+    <button class="btn" id="go3" disabled>Show me what the survey found</button>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section id="s4" class="hidden">
+  <div class="card key">
+    <div class="eyebrow">You saw version <span id="vv"></span></div>
+    <h2 id="vtitle"></h2>
+    <p id="vexp"></p>
+  </div>
+  <div class="card">
+    <h3>The two versions, same six prices</h3>
+    <div class="row">
+      <div><span class="tag">A · current</span><p class="mini" style="margin-top:6px">Season totals first, with labels: “Discounted membership – €412.50”, “Recommended price – €858”, “Supporter price – €957” …</p></div>
+      <div><span class="tag" style="background:#FFE6D8;color:var(--dor)">B · redesigned</span><p class="mini" style="margin-top:6px">Monthly amount first, no labels, and what higher prices make possible: “€116 a month · 5 of these make room for one neighbour at the lowest price”.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>What 8 interested non-members told us (survey, Dec 2026)</h3>
+    <p class="mini">Each person saw one version at random.</p>
+    <p style="margin:10px 0 0"><b>Could afford the lowest price</b></p>
+    <div class="mini">A · current</div><div class="bar"><span style="width:50%;background:#B9C4AC"></span><b>2 of 4</b></div>
+    <div class="mini">B · redesigned</div><div class="bar"><span style="width:75%;background:var(--sage)"></span><b>3 of 4</b></div>
+    <p style="margin:6px 0 0"><b>Chose the recommended price or higher</b></p>
+    <div class="mini">A · current</div><div class="bar"><span style="width:50%;background:var(--or)"></span><b>2 of 4</b></div>
+    <div class="mini">B · redesigned</div><div class="bar"><span style="width:25%;background:#F3B48F"></span><b>1 of 4</b></div>
+    <p style="margin:6px 0 0"><b>Felt pressure to pay more</b> <span class="mini">(1–7, lower is better)</span></p>
+    <div class="mini">A · current</div><div class="bar"><span style="width:50%;background:#B9C4AC"></span><b>3.5</b></div>
+    <div class="mini">B · redesigned</div><div class="bar"><span style="width:43%;background:var(--sage)"></span><b>3.0</b></div>
+  </div>
+  <div class="card" style="background:var(--pale)">
+    <h3>What this means</h3>
+    <p>Page B feels more affordable and less pushy, but people on page A chose higher prices. With 8 people that is <b>a pattern, not proof</b>: page A happened to get more people with higher incomes, and income predicted the choice on both pages.</p>
+    <p style="margin:0"><b>Our advice:</b> Pluk! keeps the survey open and decides in January; if it is still unclear, it puts both pages live at random and compares what people really pay by 1 April.</p>
+  </div>
+  <div class="card">
+    <h3>Why the redesign might work</h3>
+    <ul style="margin:0;padding-left:18px">
+      <li>A monthly amount is compared with small everyday costs, not with big one-off purchases (Gourville, 1998).</li>
+      <li>A label like “Discounted” makes the low price a statement about yourself; people then skip buying (Gneezy et al., 2012).</li>
+      <li>Showing concrete impact makes paying more feel rewarding (Cryder et al., 2013).</li>
+    </ul>
+  </div>
+  <button class="btn sec" id="again">Try again (you may get the other version)</button>
+  <div class="tally" id="tally"></div>
+</section>
+
+<div class="foot">RWCS Group 5 · University of Amsterdam · advice for Pluk! Groenten van West<br><a href="index.html">Also try our recipe tool</a> · <a href="aanmelden.html">See the full sign-up page prototype</a></div>
+</div>
+
+<script>
+const P={
+ w:[[412.5,50,12.5],[693,84,21],[858,104,26],[957,116,29],[1089,132,33],[1254,152,38]],
+ b:[[255,30,15],[428.4,50.4,25.2],[530.4,62.4,31.2],[591.6,69.6,34.8],[673.2,79.2,39.6],[775.2,91.2,45.6]]};
+const LAB=['Discounted membership','Discounted membership','Recommended price','Supporter price','Extra supporter','Super supporter'];
+const IMP=[null,null,'Fair wage for our farmers','5 of these make room for one neighbour at the lowest price','2 of these make room for one neighbour','Covers almost all of one neighbour’s discount'];
+const eur=v=>'€'+(Number.isInteger(v)?v.toLocaleString('en-GB'):v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const $=id=>document.getElementById(id);
+let st={f:null,v:null,p:null,aff:null,prs:null};
+function show(n){['s1','s2','s3','s4'].forEach(s=>$(s).classList.toggle('hidden',s!=='s'+n));window.scrollTo(0,0)}
+function seg(id,key,after){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');st[key]=b.dataset.f||b.dataset.v;after()})}
+seg('freq','f',()=>$('go1').disabled=false);
+seg('aff','aff',chk3);seg('prs','prs',chk3);
+function chk3(){$('go3').disabled=!(st.aff&&st.prs)}
+$('go1').onclick=()=>{
+  st.v=Math.random()<.5?'A':'B';
+  const rows=P[st.f];
+  $('intro').textContent=(st.f==='w'?'Weekly share':'Bi-weekly share')+' · choose one option';
+  $('tiers').innerHTML=rows.map((r,i)=>{
+    const body= st.v==='A'
+      ? `<span class="price-lab">${LAB[i]}</span> – ${eur(r[0])} / season`
+      : `<span class="big">${eur(r[1])} a month</span> <span class="muted">· ${eur(r[2])} per harvest · ${eur(r[0])} / season</span>${IMP[i]?`<div class="impact">${IMP[i]}</div>`:''}`;
+    return `<label class="choice" data-v="${i+1}"><input type="radio" name="p" value="${i+1}"><div>${body}</div></label>`}).join('');
+  document.querySelectorAll('.choice').forEach(c=>{const inp=c.querySelector('input');inp.checked=false;c.classList.remove('on');
+    inp.onchange=()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('on'));c.classList.add('on');st.p=+inp.value;$('go2').disabled=false}});
+  $('go2').disabled=true; show(2)};
+$('go2').onclick=()=>show(3);
+$('go3').onclick=()=>{
+  $('vv').textContent=st.v;
+  $('vtitle').textContent=st.v==='A'?'The current page: season totals with labels':'The redesigned page: monthly amounts, no labels';
+  const pick=st.p===0?'you would not sign up':(st.p<=2?'you chose one of the two lowest prices':(st.p===3?'you chose the recommended price':'you chose more than the recommended price'));
+  $('vexp').textContent=`On this page ${pick}, and you said ${st.aff==='Yes'?'you could':st.aff==='No'?'you could not':'you were not sure you could'} afford the lowest price. Here is how the 8 people in our survey answered.`;
+  try{const k='pluk_tally';const t=JSON.parse(localStorage.getItem(k)||'{"A":0,"B":0,"Ahi":0,"Bhi":0}');t[st.v]++;if(st.p>=3)t[st.v+'hi']++;localStorage.setItem(k,JSON.stringify(t));
+    $('tally').textContent=`On this device so far: version A ${t.A}× (${t.Ahi} chose €858-equivalent or more), version B ${t.B}× (${t.Bhi}).`}catch(e){}
+  show(4)};
+$('again').onclick=()=>{st={f:null,v:null,p:null,aff:null,prs:null};document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));$('go1').disabled=true;$('go3').disabled=true;show(1)};
+</script>
+</body>
+</html>
